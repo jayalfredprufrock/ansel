@@ -17,7 +17,7 @@ import {
   type ManifestEntry,
 } from "./manifest.ts";
 import { transformImage } from "./transform.ts";
-import { IMAGE_PATH_PREFIX, parseImageUrl, type ImageVariant } from "./url.ts";
+import { IMAGE_PATH_PREFIX, mimeType, parseImageUrl, type ImageVariant } from "./url.ts";
 
 const PACKAGE_NAME = "@jayalfredprufrock/ansel";
 const VIRTUAL_ALL = "virtual:ansel";
@@ -283,7 +283,7 @@ export function ansel(options: AnselOptions = {}): Plugin {
             return;
           }
           const output = await cachedTransform(state, image, variant);
-          res.setHeader("Content-Type", `image/${variant.format}`);
+          res.setHeader("Content-Type", mimeType(variant.format));
           res.setHeader("Cache-Control", "no-cache");
           res.end(output);
         })().catch(next);

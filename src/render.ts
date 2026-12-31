@@ -1,8 +1,12 @@
+/**
+ * What `<Img>` renders. The `/render` export is internal: it exists because `Img.astro` ships as
+ * source and imports it by package path. `getImg` is public through the root export.
+ */
 import type { AnselImage } from "./index.ts";
 import {
-  FORMATS,
   WIDTHS,
   buildImageUrl,
+  mimeType,
   outputSize,
   type Format,
   type Quality,
@@ -46,6 +50,29 @@ export interface ImgMarkup {
   };
 }
 
+export interface GetImgOptions extends Pick<ImgOptions, "ratio" | "quality" | "alt"> {
+  /** Requested width; the output is never wider than the original. Default: 1280. */
+  width?: Width | undefined;
+  /** `jpg` is the safest outside browsers; transparent areas become white. */
+  format: Format;
+}
+
+/**
+ * One size, crop and format of an image, for uses outside `<Img>`: link previews, structured
+ * data, feeds. `src` is relative to the site's root; `new URL(src, site)` makes it absolute.
+ */
+export function getImg(image: AnselImage, options: GetImgOptions) {
+  const { width = 1280, ratio, quality = "standard", format } = options;
+  return {
+    src: buildImageUrl({ hash: image.hash, name: image.slug, width, ratio, quality, format }),
+    /** The actual output size. */
+    ...outputSize({ width, ratio }, image),
+    /** MIME type. */
+    type: mimeType(format),
+    alt: options.alt ?? image.alt ?? "",
+  };
+}
+
 /** Width steps worth offering: every step up to the first that reaches the largest output. */
 function usefulWidths(image: AnselImage, ratio: Ratio | undefined): Width[] {
   const largest = outputSize({ width: 2560, ratio }, image).width;
@@ -66,15 +93,8 @@ export function imgMarkup(image: AnselImage, options: ImgOptions = {}): ImgMarku
   const srcset = (format: Format) =>
     widths
       .map((width) => {
-        const url = buildImageUrl({
-          hash: image.hash,
-          name: image.slug,
-          width,
-          ratio,
-          quality,
-          format,
-        });
-        return `${url} ${outputSize({ width, ratio }, image).width}w`;
+        const variant = getImg(image, { width, ratio, quality, format });
+        return `${variant.src} ${variant.width}w`;
       })
       .join(", ");
 
@@ -88,20 +108,9 @@ export function imgMarkup(image: AnselImage, options: ImgOptions = {}): ImgMarku
     ...(placeholder !== "none" && {
       placeholderSrc: placeholder === "color" ? colorDataUri(image.color) : image.preview,
     }),
-    sources: FORMATS.filter((f) => f !== "webp").map((format) => ({
-      type: `image/${format}`,
-      srcset: srcset(format),
-      sizes,
-    })),
+    sources: [{ type: mimeType("avif"), srcset: srcset("avif"), sizes }],
     img: {
-      src: buildImageUrl({
-        hash: image.hash,
-        name: image.slug,
-        width: fallbackWidth,
-        ratio,
-        quality,
-        format: "webp",
-      }),
+      src: getImg(image, { width: fallbackWidth, ratio, quality, format: "webp" }).src,
       srcset: srcset("webp"),
       sizes,
       width: largest.width,

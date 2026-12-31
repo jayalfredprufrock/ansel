@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { AnselImage } from "../src/index.ts";
+import { getImg, type AnselImage } from "../src/index.ts";
 import { imgMarkup } from "../src/render.ts";
 
 const image: AnselImage = {
@@ -53,5 +53,28 @@ describe("imgMarkup", () => {
     const decorative = { ...image, alt: undefined, decorative: true };
     expect(imgMarkup(decorative).img.alt).toBe("");
     expect(imgMarkup(image, { alt: "Our dentist" }).img.alt).toBe("Our dentist");
+  });
+});
+
+describe("getImg", () => {
+  it("returns the URL with the real output size and MIME type", () => {
+    expect(getImg(image, { format: "jpg", ratio: "16:9" })).toEqual({
+      src: "/_img/1ae466d311d9/w1280-r16x9-q75/dr-patel.jpg",
+      width: 1000,
+      height: 563,
+      type: "image/jpeg",
+      alt: "Dr. Patel",
+    });
+  });
+  it("takes a width, format, quality and alt", () => {
+    expect(
+      getImg(image, { width: 640, format: "webp", quality: "high", alt: "Our dentist" }),
+    ).toEqual({
+      src: "/_img/1ae466d311d9/w640-q88/dr-patel.webp",
+      width: 640,
+      height: 512,
+      type: "image/webp",
+      alt: "Our dentist",
+    });
   });
 });

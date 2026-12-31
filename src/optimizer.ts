@@ -13,7 +13,7 @@
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { Focal } from "./index.ts";
 import { transformImage } from "./transform.ts";
-import { IMAGE_PATH_PREFIX, parseImageUrl, type ImageVariant } from "./url.ts";
+import { IMAGE_PATH_PREFIX, mimeType, parseImageUrl, type ImageVariant } from "./url.ts";
 
 const SCOPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SCOPE_DEPTH = 3;
@@ -93,7 +93,7 @@ export async function optimize(
   );
   return {
     statusCode: 200,
-    headers: { "content-type": `image/${request.variant.format}`, "cache-control": ONE_YEAR },
+    headers: { "content-type": mimeType(request.variant.format), "cache-control": ONE_YEAR },
     body: output.toString("base64"),
     isBase64Encoded: true,
   };

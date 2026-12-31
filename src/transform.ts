@@ -9,6 +9,7 @@ import { cropRegion, outputSize, type ImageVariant } from "./url.ts";
 const ENCODER_QUALITY = {
   avif: { low: 40, standard: 55, high: 70 },
   webp: { low: 55, standard: 75, high: 88 },
+  jpg: { low: 60, standard: 78, high: 90 },
 } as const;
 
 /**
@@ -30,7 +31,13 @@ export async function transformImage(
   image.resize(size.width, size.height, { fit: "fill" });
 
   const quality = ENCODER_QUALITY[variant.format][variant.quality];
-  return variant.format === "avif"
-    ? image.avif({ quality, effort: 4 }).toBuffer()
-    : image.webp({ quality }).toBuffer();
+  switch (variant.format) {
+    case "avif":
+      return image.avif({ quality, effort: 4 }).toBuffer();
+    case "webp":
+      return image.webp({ quality }).toBuffer();
+    case "jpg":
+      // JPEG has no transparency, and sharp would fill it with black.
+      return image.flatten({ background: "#ffffff" }).jpeg({ quality, mozjpeg: true }).toBuffer();
+  }
 }
