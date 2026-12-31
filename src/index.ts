@@ -1,3 +1,5 @@
+export { getImg, type GetImgOptions } from "./render.ts";
+
 /**
  * Image files found in the images folder. Filled in by the generated `types.d.ts`.
  * @internal

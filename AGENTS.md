@@ -4,12 +4,12 @@
 
 ## Layout
 
-- `src/index.ts` (root export): `defineImages`, the shared types, and the registries the generated `types.d.ts` fills in.
+- `src/index.ts` (root export): `defineImages`, `getImg` (from `src/render.ts`), the shared types, and the registries the generated `types.d.ts` fills in.
 - `src/url.ts`: the shared image URL format, snapping rules and crop math. Used by the components, the dev server and the optimizer; never duplicate its rules elsewhere.
 - `src/manifest.ts`: scanning the images folder and building manifest entries (size, focal point, preview, color, transparency, GPS, embedded metadata).
 - `src/vite.ts`: the Vite plugin. Keeps `manifest.json` and `types.d.ts` up to date (`write`) or verifies them (`check`, default in CI), loads `images.ts`, runs the optional checks, provides `virtual:ansel` (all images, for Astro on the server) and `?ansel` imports (one image, for React), and serves `/_img/*` in dev. It reads source images and never rewrites them.
 - `src/transform.ts`: produces one variant with sharp. Shared by the dev server and the optimizer.
-- `src/render.ts`: the markup `<Img>` renders, shared by `src/astro/Img.astro` (shipped as source) and `src/react.tsx`. `src/styles.css`: placeholder styles in `@layer ansel`.
+- `src/render.ts`: `getImg` (one variant as data, for use outside `<Img>`) and the markup `<Img>` renders, shared by `src/astro/Img.astro` (shipped as source) and `src/react.tsx`. The `/render` export is internal, only for `Img.astro`. `src/styles.css`: placeholder styles in `@layer ansel`.
 - `src/client.d.ts`: types for `?ansel` and `virtual:ansel`, referenced by the generated `types.d.ts`.
 - `examples/astro`, `examples/react`: small apps that use the package from source; CI builds both.
 - `src/optimizer.ts`: the optimizer Lambda handler (path parsing, original lookup with focal metadata, `transformImage`). Not exported: `vp pack` also builds it alone into `dist/optimizer/index.mjs` (sharp and the AWS SDK external).

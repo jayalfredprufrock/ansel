@@ -86,6 +86,27 @@ React bundles include only the images a module imports.
 
 Images load lazily unless `priority` is set. Styles live in `@layer ansel`, so your own CSS wins.
 
+### Images outside `<Img>`
+
+`getImg` returns one size, crop and format of an image as data, for link previews, structured data or feeds. Use `jpg` for anything read outside a browser: it is the most widely supported (transparent areas become white). For example, an `og:image` in Astro, with `site` set in `astro.config.ts`:
+
+```astro
+---
+import { getImg } from "@jayalfredprufrock/ansel";
+import { images } from "virtual:ansel";
+
+const og = getImg(images["team/dr-patel"]!, { format: "jpg", ratio: "16:9" });
+---
+
+<meta property="og:image" content={new URL(og.src, Astro.site)} />
+<meta property="og:image:type" content={og.type} />
+<meta property="og:image:width" content={og.width} />
+<meta property="og:image:height" content={og.height} />
+<meta property="og:image:alt" content={og.alt} />
+```
+
+Options: `format` (required: `jpg`, `webp` or `avif`), `width` (one of the fixed steps, 320 to 2560; default 1280), and `ratio`, `quality` and `alt` as in `<Img>`. In React, pass an image imported with `?ansel`.
+
 ## Plugin options
 
 | Option            | Default                              | What it does                                                                      |
@@ -120,7 +141,7 @@ const optimizer = new ImageOptimizer(this, "Images", { bucket, prefix: "images/"
 
 | Import                                | What it is                                 |
 | ------------------------------------- | ------------------------------------------ |
-| `@jayalfredprufrock/ansel`            | `defineImages` and types                   |
+| `@jayalfredprufrock/ansel`            | `defineImages`, `getImg` and types         |
 | `@jayalfredprufrock/ansel/vite`       | Vite plugin, `listOriginals`               |
 | `@jayalfredprufrock/ansel/Img.astro`  | `<Img>` for Astro                          |
 | `@jayalfredprufrock/ansel/react`      | `<Img>` for React                          |

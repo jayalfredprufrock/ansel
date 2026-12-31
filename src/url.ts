@@ -22,9 +22,15 @@ export type Ratio = (typeof RATIOS)[number];
 export const QUALITIES = { low: 55, standard: 75, high: 88 } as const;
 export type Quality = keyof typeof QUALITIES;
 
-/** Output formats, best first: `<Img>` offers AVIF with a WebP fallback. */
-export const FORMATS = ["avif", "webp"] as const;
+/**
+ * Output formats. `<Img>` offers AVIF with a WebP fallback; JPEG is for images read outside the
+ * browser (link previews, feeds, email).
+ */
+export const FORMATS = ["avif", "webp", "jpg"] as const;
 export type Format = (typeof FORMATS)[number];
+
+/** The format's MIME type. */
+export const mimeType = (format: Format): string => `image/${format === "jpg" ? "jpeg" : format}`;
 
 export interface ImageVariant {
   /** Hash of the original's content and focal point (12 lowercase hex characters). */
